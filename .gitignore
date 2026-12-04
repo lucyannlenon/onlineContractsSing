@@ -15,3 +15,6 @@
 /.env
 /.env.local.prod
 /dist/
+
+# Local-only compose override (e.g. MySQL image matching the local db_data).
+/docker-compose.override.yml

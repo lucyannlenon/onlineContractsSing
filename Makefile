@@ -19,7 +19,10 @@ SSH ?= ssh -F $(HOME)/.ssh/config
 vendor:
 	# --no-scripts: a imagem composer:2 nao tem ext-intl/redis para rodar o
 	# cache:clear dos auto-scripts; cache e warmup ja rodam no servidor.
+	# -u: sem ele o composer roda como root e deixa o vendor/ local com dono root.
 	docker run --rm \
+		-u $(shell id -u):$(shell id -g) \
+		-e COMPOSER_HOME=/tmp/composer \
 		-v $(shell pwd):/app \
 		-w /app \
 		-e APP_ENV=prod \
@@ -67,6 +70,7 @@ deploy:
 		--delete-after \
 		--exclude=var \
 		--exclude=db_data \
+		--exclude='docker-compose.override.yml*' \
 		$(DIST_DIR)/ $(REMOTE_HOST):$(REMOTE_PATH)
 
 remote-rebuild:
