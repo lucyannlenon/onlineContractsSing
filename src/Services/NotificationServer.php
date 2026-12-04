@@ -29,7 +29,8 @@ readonly class NotificationServer
     {
         $items = $this->contractsRepository->findBy([
             'finish' => true,
-            'notified' => false
+            'notified' => false,
+            'canceled' => false,
         ]);
 
         foreach ($items as $item) {

@@ -32,7 +32,23 @@ class NotificationContractServer
      */
     public function notify(Contracts $contracts): void
     {
+        if ($contracts->isCanceled()) {
+            return;
+        }
+
         $items = $contracts->getSignatures()->toArray();
+
+        // Without any signature there is no PDF to deliver: the webhook would carry
+        // an empty "links" list, the source system rejects it and the periodic task
+        // would resend it forever.
+        if ($items === []) {
+            $this->logger->warning('[NotificationContractServer] Finished contract has no signature; finish webhook not sent', [
+                'contract_id' => $contracts->getId(),
+                'access_key' => $contracts->getAccessKey(),
+            ]);
+            return;
+        }
+
         $links = [];
         foreach ($items as $item) {
             if (empty($item->getLink())) {
