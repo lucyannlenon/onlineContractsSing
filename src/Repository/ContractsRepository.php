@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Contracts;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -86,7 +87,16 @@ class ContractsRepository extends ServiceEntityRepository
             // batch, same as if it had never existed.
             ->andWhere('c.canceled = false')
             ->setParameter('cpf', $reference->getCpf())
-            ->setParameter('birthday', $reference->getBirthday())
+            // Explicit DATE type: without it, Doctrine infers a \DateTime
+            // parameter as a full DATETIME. That silently breaks this
+            // comparison for any birthday whose hydrated wall-clock time
+            // isn't midnight — which happens for dates that land on a
+            // Brazilian DST "spring forward" transition (e.g. 1988-10-16),
+            // where local 00:00:00 doesn't exist and PHP normalizes it to
+            // 01:00:00 in the shifted offset. The mismatched time component
+            // then makes `birthday = :birthday` match nothing, emptying the
+            // batch and making a fully-unsigned contract look complete.
+            ->setParameter('birthday', $reference->getBirthday(), Types::DATE_MUTABLE)
             ->setParameter('from', $createdAt->modify("-{$window} seconds"))
             ->setParameter('to', $createdAt->modify("+{$window} seconds"));
     }
