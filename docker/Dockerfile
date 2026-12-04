@@ -1,7 +1,7 @@
 # Base image PHP 8.3 FPM (Debian trixie)
 # Patch fixado em 8.3.36: corrige CVE-2026-109618 / CVE-2026-109619.
 # As tags php:*-bullseye pararam de ser publicadas em ago/2025 (8.3.24).
-FROM php:8.3.36-fpm-trixie
+FROM php:8.3.37-fpm-trixie
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
