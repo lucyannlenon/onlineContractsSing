@@ -96,9 +96,14 @@ class FileGateway
             return 'local://' . $this->localPath($id);
         }
 
-        $url = $_ENV['APPWRITE_URL'];
         $projectId = $_ENV['APPWRITE_PROJECT_ID'];
-        return sprintf("https://%s/v1/storage/buckets/%s/files/%s/download?project=%s", $url, $this->bucketId, $id, $projectId);
+        return sprintf("https://%s/v1/storage/buckets/%s/files/%s/download?project=%s", $this->endpointHost(), $this->bucketId, $id, $projectId);
+    }
+
+    /** APPWRITE_URL may come with the scheme and the API version; the link adds both itself. */
+    private function endpointHost(): string
+    {
+        return preg_replace('~^https?://|/v1/?$|/$~', '', $_ENV['APPWRITE_URL']);
     }
 
     private function localPath(string $fileId): string
